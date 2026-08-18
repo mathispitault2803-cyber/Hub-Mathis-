@@ -1,0 +1,107 @@
+local player = game.Players.LocalPlayer
+local UserInputService = game:GetService("UserInputService")
+
+-- 1. Création de l'interface principale (Thème Amoled)
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MathisHub"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 450, 0, 300)
+mainFrame.Position = UDim2.new(0.5, -225, 0.5, -150)
+mainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10) -- Noir Amoled
+mainFrame.Parent = screenGui
+
+-- Effet "Bordure Lego" rouge (l'animation viendra après)
+local uiStroke = Instance.new("UIStroke")
+uiStroke.Color = Color3.fromRGB(255, 0, 0)
+uiStroke.Thickness = 4
+uiStroke.Parent = mainFrame
+
+-- Titre
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 35)
+title.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Text = "MATHIS HUB - Admin Panel"
+title.Font = Enum.Font.Code
+title.TextSize = 20
+title.Parent = mainFrame
+
+-- 2. Rendre le menu déplaçable (Draggable)
+local dragging, dragInput, dragStart, startPos
+
+title.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = mainFrame.Position
+	end
+end)
+
+title.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		local delta = input.Position - dragStart
+		mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	end
+end)
+
+title.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = false
+	end
+end)
+
+-- 3. Bouton WalkSpeed (Catégorie Player)
+local speedBtn = Instance.new("TextButton")
+speedBtn.Size = UDim2.new(0, 130, 0, 35)
+speedBtn.Position = UDim2.new(0, 15, 0, 60)
+speedBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+speedBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedBtn.Text = "WalkSpeed OP"
+speedBtn.Parent = mainFrame
+
+speedBtn.MouseButton1Click:Connect(function()
+	local char = player.Character or player.CharacterAdded:Wait()
+	local hum = char:FindFirstChild("Humanoid")
+	if hum then
+		hum.WalkSpeed = 100 -- Change la vitesse ici
+	end
+end)
+
+-- 4. Bouton Infinite Jump
+local jumpBtn = Instance.new("TextButton")
+jumpBtn.Size = UDim2.new(0, 130, 0, 35)
+jumpBtn.Position = UDim2.new(0, 160, 0, 60)
+jumpBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+jumpBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+jumpBtn.Text = "Inf. Jump: OFF"
+jumpBtn.Parent = mainFrame
+
+local infiniteJump = false
+jumpBtn.MouseButton1Click:Connect(function()
+	infiniteJump = not infiniteJump
+	if infiniteJump then
+		jumpBtn.Text = "Inf. Jump: ON"
+		jumpBtn.TextColor3 = Color3.fromRGB(0, 255, 0) -- Vert
+	else
+		jumpBtn.Text = "Inf. Jump: OFF"
+		jumpBtn.TextColor3 = Color3.fromRGB(255, 255, 255) -- Blanc
+	end
+end)
+
+UserInputService.JumpRequest:Connect(function()
+	if infiniteJump then
+		local char = player.Character
+		if char and char:FindFirstChild("Humanoid") then
+			char.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+		end
+	end
+end)
